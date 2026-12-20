@@ -1,0 +1,270 @@
+<Window
+    x:Class="TextSwitcher.SettingsWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:TextSwitcher"
+    Title="TextSwitcher">
+    <NavigationView x:Name="Menu" Background="{ThemeResource SettingsBackground}" PaneDisplayMode="LeftMinimal" IsPaneOpen="False"
+                    OpenPaneLength="240" IsBackButtonVisible="Collapsed" IsSettingsVisible="False"
+                    AlwaysShowHeader="True" Header="Общие"
+                    SelectionChanged="Navigate" ItemInvoked="CloseMenu">
+        <NavigationView.Resources>
+            <ResourceDictionary>
+                <DataTemplate x:Key="ReplacementRows" x:DataType="local:ReplacementDraft">
+                <Border BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="0,1,0,0">
+                    <Grid Padding="8" ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="40" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox AutomationProperties.Name="Что заменять"
+                                 Text="{x:Bind From, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBox Grid.Column="1" AutomationProperties.Name="На что заменять"
+                                 Text="{x:Bind To, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <Button Grid.Column="2" Padding="9,6" HorizontalAlignment="Center"
+                                AutomationProperties.Name="Удалить правило"
+                                ToolTipService.ToolTip="Удалить правило"
+                                Click="RemoveReplacement">
+                            <SymbolIcon Symbol="Delete" />
+                        </Button>
+                    </Grid>
+                </Border>
+            </DataTemplate>
+            </ResourceDictionary>
+        </NavigationView.Resources>
+        <NavigationView.PaneHeader>
+            <Grid Height="48">
+                <Button x:Name="ThemeButton" HorizontalAlignment="Right" Width="36" Height="36"
+                        Padding="0" CornerRadius="8" Click="ToggleTheme"
+                        ToolTipService.ToolTip="Переключить тему">
+                    <FontIcon x:Name="ThemeIcon" FontFamily="Segoe Fluent Icons" FontSize="16" />
+                </Button>
+            </Grid>
+        </NavigationView.PaneHeader>
+        <NavigationView.MenuItems>
+            <NavigationViewItemHeader Content="Настройки" />
+            <NavigationViewItem x:Name="GeneralItem" Content="Общие" Icon="Setting" Tag="general" />
+            <NavigationViewItemSeparator />
+            <NavigationViewItem Content="Исключения" Icon="List" Tag="exceptions" />
+            <NavigationViewItem Content="Преобразование" Icon="Switch" Tag="conversion" />
+            <NavigationViewItem Content="Сочетания" Icon="Keyboard" Tag="shortcuts" />
+            <NavigationViewItem Content="Запуск" Icon="Play" Tag="startup" />
+            <NavigationViewItemSeparator />
+            <NavigationViewItem Content="Проверка" Icon="Edit" Tag="preview" />
+        </NavigationView.MenuItems>
+        <NavigationView.FooterMenuItems>
+            <NavigationViewItem Content="О программе" Icon="Help" Tag="about" />
+        </NavigationView.FooterMenuItems>
+
+        <Grid Padding="24,0,24,16" RowSpacing="12" Background="{ThemeResource SettingsBackground}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <ScrollViewer x:Name="PageScroll" SizeChanged="PageSizeChanged">
+                <Grid x:Name="PageContent" Padding="0,10,0,8" HorizontalAlignment="Center">
+                    <StackPanel x:Name="GeneralPage" Spacing="12"><Border Background="{ThemeResource ControlFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="1"
+                        CornerRadius="10" Padding="16">
+                        <StackPanel Spacing="8"><TextBlock Text="Работа приложения" Style="{StaticResource SubtitleTextBlockStyle}" />
+                        <CheckBox x:Name="EnableSwitcher" Content="Включить приложение" />
+                        <CheckBox x:Name="Notifications"><TextBlock Text="Показывать уведомления" TextWrapping="Wrap" /></CheckBox>
+                        
+
+                        </StackPanel>
+                    </Border><Border Background="{ThemeResource ControlFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="1"
+                        CornerRadius="10" Padding="16">
+                        <StackPanel Spacing="8"><TextBlock Text="Размер окна, пиксели" Style="{StaticResource SubtitleTextBlockStyle}" />
+                        <CheckBox x:Name="LimitMin" Content="Минимальный размер" Checked="UpdateLimits" Unchecked="UpdateLimits" />
+                        <Grid x:Name="MinFields" ColumnSpacing="12" MaxWidth="300" HorizontalAlignment="Left">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <NumberBox x:Name="MinWidthInput" Header="Ширина" MinWidth="0" Width="124" SpinButtonPlacementMode="Compact" SmallChange="10" />
+                            <NumberBox x:Name="MinHeightInput" Header="Высота" MinWidth="0" Width="124" Grid.Column="1" SpinButtonPlacementMode="Compact" SmallChange="10" />
+                        </Grid>
+                        <CheckBox x:Name="LimitMax" Content="Максимальный размер" Checked="UpdateLimits" Unchecked="UpdateLimits" />
+                        <Grid x:Name="MaxFields" ColumnSpacing="12" MaxWidth="300" HorizontalAlignment="Left">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <NumberBox x:Name="MaxWidthInput" Header="Ширина" MinWidth="0" Width="124" SpinButtonPlacementMode="Compact" SmallChange="10" />
+                            <NumberBox x:Name="MaxHeightInput" Header="Высота" MinWidth="0" Width="124" Grid.Column="1" SpinButtonPlacementMode="Compact" SmallChange="10" />
+                        </Grid>
+                    </StackPanel>
+                    </Border></StackPanel>
+
+                    <StackPanel x:Name="ExceptionsPage" Spacing="12" Visibility="Collapsed"><Border Background="{ThemeResource ControlFillColorDefaultBrush}" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="10" Padding="16">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Общие" Style="{StaticResource SubtitleTextBlockStyle}" />
+                            <CheckBox x:Name="UseExceptions" Content="Использовать исключения"
+                                      ToolTipService.ToolTip="Включает автозамену по таблице ниже после пробела." />
+                            <TextBlock Text="После пробела заменяет слова и фразы из таблицы «Автозамена»." TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border><Border Background="{ThemeResource ControlFillColorDefaultBrush}" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="10" Padding="16"><StackPanel Spacing="8">
+                        <TextBlock Text="Автозамена" ToolTipService.ToolTip="Заменяет слова и фразы после пробела, если здесь включено использование исключений." Style="{StaticResource SubtitleTextBlockStyle}" />
+                        <Border BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                                BorderThickness="1" CornerRadius="6">
+                            <StackPanel>
+                                <Grid Padding="8" ColumnSpacing="8" Background="{ThemeResource ControlFillColorSecondaryBrush}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="40" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Что заменять" TextWrapping="Wrap" FontWeight="SemiBold" />
+                                    <TextBlock Grid.Column="1" Text="На что заменять" TextWrapping="Wrap" FontWeight="SemiBold" />
+                                </Grid>
+                                <TextBlock x:Name="EmptyReplacements" Text="Список пока пуст." Margin="8,12" />
+                                <ItemsControl x:Name="ReplacementTable" ItemTemplate="{StaticResource ReplacementRows}" />
+                            </StackPanel>
+                        </Border>
+                        <Button Content="Добавить правило" Click="AddReplacement" />
+                        </StackPanel></Border><Border Background="{ThemeResource ControlFillColorDefaultBrush}" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="10" Padding="16"><StackPanel Spacing="8"><TextBlock Text="Правила замены" ToolTipService.ToolTip="При смене раскладки заменяет символ слева на символ справа независимо от направления." Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,10,0,0" />
+                        <TextBlock Text="При смене раскладки символ слева заменяется на правый." TextWrapping="Wrap" />
+                        <TextBlock Text="Например, «.» → «.» сохраняет точку." TextWrapping="Wrap" Margin="0,6,0,0" />
+                        <Border BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                                BorderThickness="1" CornerRadius="6">
+                            <StackPanel>
+                                <Grid Padding="8" ColumnSpacing="8" Background="{ThemeResource ControlFillColorSecondaryBrush}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="40" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Что заменять" TextWrapping="Wrap" FontWeight="SemiBold" />
+                                    <TextBlock Grid.Column="1" Text="На что заменять" TextWrapping="Wrap" FontWeight="SemiBold" />
+                                </Grid>
+                                <TextBlock x:Name="EmptyLayoutRules" Text="Список пока пуст." Margin="8,12" />
+                                <ItemsControl x:Name="LayoutRuleTable" ItemTemplate="{StaticResource ReplacementRows}" />
+                            </StackPanel>
+                        </Border>
+                        <Button Content="Добавить символ" Click="AddLayoutRule" />
+                    </StackPanel></Border></StackPanel>
+
+                    <StackPanel x:Name="ConversionPage" Spacing="12" Visibility="Collapsed"><Border Background="{ThemeResource ControlFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="1"
+                        CornerRadius="10" Padding="16">
+                        <StackPanel Spacing="8"><TextBlock Text="Раскладка" Style="{StaticResource SubtitleTextBlockStyle}" />
+                        <ComboBox x:Name="DirectionChoice" Header="Направление смены раскладки">
+                            <ComboBoxItem Content="Английский → русский" />
+                            <ComboBoxItem Content="Русский → английский" />
+                            <ComboBoxItem Content="Определять автоматически" />
+                        </ComboBox>
+                        <CheckBox x:Name="SwitchLanguage"><TextBlock Text="Переключать язык ввода после преобразования" TextWrapping="Wrap" /></CheckBox>
+                        </StackPanel>
+                    </Border><Border Background="{ThemeResource ControlFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="1"
+                        CornerRadius="10" Padding="16">
+                        <StackPanel Spacing="8"><TextBlock Text="Регистр" Style="{StaticResource SubtitleTextBlockStyle}" /><ComboBox x:Name="CaseChoice" Header="Режим регистра">
+                            <ComboBoxItem Content="ВЕРХНИЙ РЕГИСТР" />
+                            <ComboBoxItem Content="нижний регистр" />
+                            <ComboBoxItem Content="Каждое Слово" />
+                            <ComboBoxItem Content="Как? В предложениях." />
+                            <ComboBoxItem Content="иНВЕРТИРОВАТЬ" />
+                        </ComboBox>
+                        </StackPanel>
+                    </Border><Border Background="{ThemeResource ControlFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="1"
+                        CornerRadius="10" Padding="16">
+                        <StackPanel Spacing="8"><TextBlock Text="Символы" Style="{StaticResource SubtitleTextBlockStyle}" /><CheckBox x:Name="PreserveSymbols"
+                                  ToolTipService.ToolTip="При смене раскладки оставляет знаки без изменений. «Правила замены» и свои пары символов имеют приоритет."><TextBlock Text="Сохранять пунктуацию и символы" TextWrapping="Wrap" /></CheckBox>
+                        
+                            <CheckBox x:Name="UseCustomMappings"
+                                  ToolTipService.ToolTip="При смене раскладки пары работают в обе стороны. Например, точка → запятая и обратно. «Правила замены» имеют приоритет."
+                                  Checked="UpdateMappingFields" Unchecked="UpdateMappingFields"><TextBlock Text="Использовать свои пары символов" TextWrapping="Wrap" /></CheckBox>
+                        <StackPanel x:Name="MappingFields" Spacing="8" HorizontalAlignment="Left" MaxWidth="340" Visibility="Collapsed">
+                            <TextBox x:Name="EnglishKeys" MaxWidth="340" MinWidth="220" Header="Английские символы" MaxLength="128" />
+                            <TextBox x:Name="RussianKeys" MaxWidth="340" MinWidth="220" Header="Русские соответствия" MaxLength="128" />
+                            <TextBlock Text="Введите уникальные символы в одинаковом порядке, например точку и запятую." TextWrapping="Wrap" />
+                        </StackPanel>
+
+</StackPanel>
+                    </Border></StackPanel>
+
+                    <StackPanel x:Name="ShortcutsPage" Spacing="12" Visibility="Collapsed"><Border Background="{ThemeResource ControlFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="1"
+                        CornerRadius="10" Padding="16">
+                        <StackPanel Spacing="8"><TextBlock Text="Горячие клавиши" Style="{StaticResource SubtitleTextBlockStyle}" />
+                        <Grid HorizontalAlignment="Left" MaxWidth="340">
+                            <TextBox x:Name="LayoutShortcut" MaxWidth="340" MinWidth="220" Header="Смена раскладки выделенного текста" MaxLength="64" />
+                        </Grid>
+                        <CheckBox x:Name="EnableLayoutShortcut"><TextBlock Text="Включить сочетание раскладки" TextWrapping="Wrap" /></CheckBox>
+                        <Grid HorizontalAlignment="Left" MaxWidth="340">
+                            <TextBox x:Name="CaseShortcut" MaxWidth="340" MinWidth="220" Header="Смена регистра выделенного текста" MaxLength="64" />
+                        </Grid>
+                        <CheckBox x:Name="EnableCaseShortcut"><TextBlock Text="Включить сочетание регистра" TextWrapping="Wrap" /></CheckBox>
+                        </StackPanel>
+                    </Border><Border Background="{ThemeResource ControlFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="1"
+                        CornerRadius="10" Padding="16">
+                        <StackPanel Spacing="8"><TextBlock Text="Поведение сочетаний" Style="{StaticResource SubtitleTextBlockStyle}" /><CheckBox x:Name="Sequential"><TextBlock Text="Последовательные сочетания после Ctrl+A" TextWrapping="Wrap" /></CheckBox>
+                        <TextBlock Text="Примеры сочетаний: Ctrl + Alt, Ctrl + Shift + F9. Преобразование начнётся после отпускания клавиш."
+                                   TextWrapping="Wrap" />
+                        <Button Content="По умолчанию" Click="ResetShortcuts" />
+                        <InfoBar x:Name="HotkeyStatus" IsClosable="False" />
+                    </StackPanel>
+                    </Border></StackPanel>
+
+                    <StackPanel x:Name="StartupPage" Spacing="12" Visibility="Collapsed"><Border Background="{ThemeResource ControlFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="1"
+                        CornerRadius="10" Padding="16">
+                        <StackPanel Spacing="8"><TextBlock Text="Поведение при запуске" Style="{StaticResource SubtitleTextBlockStyle}" />
+                        <CheckBox x:Name="StartInTray" Content="Запускать только в трее" />
+                        <CheckBox x:Name="AutoStart" Content="Запускать вместе с Windows" Click="ChangeAutostart" />
+                    </StackPanel>
+                    </Border></StackPanel>
+
+                    <StackPanel x:Name="PreviewPage" Spacing="12" Visibility="Collapsed"><Border Background="{ThemeResource ControlFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="1"
+                        CornerRadius="10" Padding="16">
+                        <StackPanel Spacing="8"><TextBlock Text="Проверка преобразования" Style="{StaticResource SubtitleTextBlockStyle}" />
+                        <TextBlock Text="Здесь используются сохранённые параметры преобразования." TextWrapping="Wrap" />
+                        <TextBox x:Name="Input" Header="Исходный текст" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="90" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Content="Исправить раскладку" Click="ConvertLayout" />
+                            <Button Content="Изменить регистр" Click="ConvertCase" />
+                        </StackPanel>
+                        <TextBox x:Name="Result" Header="Результат" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="90" />
+                    </StackPanel>
+                    </Border></StackPanel>
+
+                    <StackPanel x:Name="AboutPage" Spacing="12" Visibility="Collapsed"><Border Background="{ThemeResource ControlFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="1"
+                        CornerRadius="10" Padding="16">
+                        <StackPanel Spacing="8">
+                        <TextBlock Text="TextSwitcher" Style="{StaticResource SubtitleTextBlockStyle}" />
+                        <TextBlock Text="Изменение раскладки и регистра выделенного текста в Windows." TextWrapping="Wrap" />
+                        <TextBlock Text="Редакция C# · WinUI 3" />
+                        <Button HorizontalAlignment="Left" Click="OpenReleases" Padding="12,8"
+                                ToolTipService.ToolTip="Открыть выпуски TextSwitcher на GitHub">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <FontIcon Glyph="&#xE774;" FontFamily="Segoe Fluent Icons" FontSize="16" />
+                                <TextBlock Text="Скачать выпуск на GitHub" />
+                                <FontIcon Glyph="&#xE72A;" FontFamily="Segoe Fluent Icons" FontSize="12" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                    </Border></StackPanel>
+                </Grid>
+            </ScrollViewer>
+
+            <StackPanel x:Name="FooterContent" Grid.Row="1" Spacing="8" HorizontalAlignment="Center">
+                <InfoBar x:Name="SettingsStatus" IsClosable="False" />
+                <Grid ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Button Content="В трей" Click="HideToTray" HorizontalAlignment="Left" />
+                    <Button x:Name="SaveButton" Content="Сохранить" Grid.Column="1"
+                            Style="{StaticResource AccentButtonStyle}" Click="SavePage" />
+                </Grid>
+            </StackPanel>
+        </Grid>
+    </NavigationView>
+</Window>

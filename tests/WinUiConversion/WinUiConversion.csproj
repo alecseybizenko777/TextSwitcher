@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/winui/Conversion/*.cs" Link="Conversion/%(Filename)%(Extension)" />
+    <Compile Include="../../src/winui/Desktop/HotkeyGesture.cs" Link="Desktop/HotkeyGesture.cs" />
+    <Compile Include="../../src/winui/Desktop/ClipboardVersion.cs" Link="Desktop/ClipboardVersion.cs" />
+    <Compile Include="../../src/winui/Desktop/WindowLimits.cs" Link="Desktop/WindowLimits.cs" />
+  </ItemGroup>
+</Project>

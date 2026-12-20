@@ -1,0 +1,29 @@
+<Application
+    x:Class="TextSwitcher.PrototypeApp"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+            </ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary.ThemeDictionaries>
+                    <ResourceDictionary x:Key="Light">
+                        <SolidColorBrush x:Key="SettingsBackground" Color="#FAFAFA" />
+                        <SolidColorBrush x:Key="NavigationViewContentBackground" Color="#FAFAFA" />
+                        <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="Transparent" />
+                        <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#005FB8" />
+                        <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#00529F" />
+                        <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#004888" />
+                        <SolidColorBrush x:Key="TextOnAccentFillColorPrimaryBrush" Color="White" />
+                    </ResourceDictionary>
+                    <ResourceDictionary x:Key="Default">
+                        <SolidColorBrush x:Key="SettingsBackground" Color="#202020" />
+                    </ResourceDictionary>
+                    <ResourceDictionary x:Key="HighContrast">
+                        <SolidColorBrush x:Key="SettingsBackground" Color="{ThemeResource SystemColorWindowColor}" />
+                    </ResourceDictionary>
+                </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>
